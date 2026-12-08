@@ -1,6 +1,6 @@
 # Laravel Ticketing System
 
-Phase 3 provides session-based registration, login and logout, a shared dashboard and the ticket persistence layer. Ticket policies define ownership and administrator review permissions. Ticket submission, approval, notifications and external delivery are planned.
+The application provides session-based registration, login and logout, a shared dashboard and the ticket persistence layer. Ticket policies define ownership and administrator review permissions. Regular users can submit tickets with one private PDF, JPEG, PNG or WebP attachment (up to 10 MiB) at [/tickets/create](http://localhost:8080/tickets/create). The dashboard confirms submission and links to the authorized download. The workflow service defines approval and delivery transitions. Review actions, ticket lists, notifications and external delivery are planned.
 
 ## First start on Windows
 

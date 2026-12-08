@@ -1,6 +1,6 @@
 # Authorization
 
-Laravel discovers TicketPolicy by convention. Authentication identifies the caller. The guest and auth middleware govern entry to the forms and dashboard. All roles use the same routes. The policy defines ticket permissions for later endpoints.
+Laravel discovers TicketPolicy by convention. Authentication identifies the caller. The guest and auth middleware govern entry to the forms and dashboard. All roles use the same routes. The policy defines ticket permissions for current and planned endpoints.
 
 | Ability | Regular user | Level 1 administrator | Level 2 administrator |
 |---|---|---|---|
@@ -12,6 +12,6 @@ Laravel discovers TicketPolicy by convention. Authentication identifies the call
 
 Future lists must apply Ticket::visibleTo($user). The view policy uses that same query and restricts it to the requested primary key. Attachment downloads delegate to view. Administrative visibility follows the review level as a whole, including earlier decisions made by another administrator of that level. In the agreed sequential workflow the current status identifies which levels a ticket has reached.
 
-The bulk ability is a class-level entry check. A future bulk action must additionally authorize approve on **every** selected ticket under its transaction and fail the whole batch if any item is ineligible. TicketWorkflowService will enforce transitions against locked rows. Policies perform permission checks only. Ticket operations and download routes are planned.
+The bulk ability is a class-level entry check. A future bulk action must additionally authorize approve on **every** selected ticket under its transaction and fail the whole batch if any item is ineligible. TicketWorkflowService will enforce transitions against locked rows. Policies perform permission checks only. Creation and attachment download routes enforce these policies. Review and bulk operations are planned.
 
 Public registration accepts only validated identity and password fields. The server assigns UserRole::USER. Role assignment and ownership fields are guarded on their respective models.

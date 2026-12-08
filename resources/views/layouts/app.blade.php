@@ -11,6 +11,9 @@
     <a class="brand" href="{{ route('home') }}">Ticketing System</a>
     @auth
         <a href="{{ route('dashboard') }}">Dashboard</a>
+        @can('create', \App\Models\Ticket::class)
+            <a href="{{ route('tickets.create') }}">Create ticket</a>
+        @endcan
         <form method="post" action="{{ route('logout') }}">@csrf<button>Log out</button></form>
     @else
         <a href="{{ route('login') }}">Log in</a>

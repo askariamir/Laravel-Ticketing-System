@@ -51,6 +51,7 @@ h1 {
     gap: .55rem;
 }
 
+.fields textarea,
 .fields input:not([type=checkbox]) {
     font: inherit;
     padding: .6rem;
