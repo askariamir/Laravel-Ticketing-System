@@ -1,0 +1,14 @@
+/.idea/
+/vendor/
+/node_modules/
+/.env
+/.env.*
+!/.env.example
+/auth.json
+/.phpunit.cache/
+/.phpunit.result.cache
+/public/storage
+/public/build
+/public/hot
+/storage/*.key
+/bootstrap/cache/*.php
