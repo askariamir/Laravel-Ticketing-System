@@ -1,3 +1,5 @@
 # Testing
 
 Run `docker compose exec app php artisan test` for PHPUnit and `docker compose exec app vendor/bin/pint --test` for style checks. PHPUnit forces SQLite in memory and clears the connection URL. Array sessions and cache keep checks independent. Future row-lock tests require a separate MySQL test database.
+
+PersistenceTest uses RefreshDatabase on the forced in-memory connection and a fake local disk for sample attachments. It checks database defaults, native enum casts, relationship keys, protected attributes, nullable system actors and transport failures, unique attempt numbering, and safe repeated demo seeding. Run it alone with `docker compose exec app php artisan test --filter=PersistenceTest`. The two default Laravel tests remain in the full suite.

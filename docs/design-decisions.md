@@ -1,3 +1,7 @@
 # Design decisions
 
 One PHP image keeps Artisan, FPM and background processes on the same runtime. MySQL provides durable jobs, sessions and cache. Bind-mounted dependencies support PhpStorm indexing. Delivery will use Strategy because the interchangeable component is delivery behavior. Eloquent handles persistence directly.
+
+Restrictive foreign keys retain audit attribution. Nullable actor and HTTP response fields represent system events and transport failures. Composite indexes serve list and retry queries without duplicating their leading columns. The schema keeps enum values portable across MySQL and SQLite.
+
+Demo accounts are keyed by email and validated against the expected role. A conflicting role aborts seeding. Each sample ticket uses a reserved private attachment path and a transaction that locks its owner before checking for an existing fixture. This avoids duplicate timelines during reseeding without adding fixture identifiers to the production schema. Fixed UTC fixture times make historical examples reproducible; the failed sample is already eligible for a future retry worker.

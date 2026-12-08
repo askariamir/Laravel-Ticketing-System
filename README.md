@@ -1,6 +1,6 @@
 # Laravel Ticketing System
 
-Phase 1 provides a Docker-based Laravel development environment, a Blade landing page and the framework database tables. The planned application lets users submit private attachments and track tickets through two administrative approval levels. Bulk decisions, database notifications and asynchronous HTTP delivery with hourly retries are planned. The Level 1 and Level 2 administrator accounts and demo credentials will be created during the authentication phase.
+Phase 2 provides the Docker environment and the Eloquent persistence layer for a two-level ticket approval system. The database holds tickets, private attachment metadata, status history and delivery attempts. The landing page is available. Registration, login, ticket submission, approval, notifications and external delivery are planned.
 
 ## First start on Windows
 
@@ -17,6 +17,26 @@ docker compose up -d nginx queue scheduler
 ```
 
 Open [the application](http://localhost:8080). PHP-FPM 8.4 runs Laravel 13 behind Nginx. MySQL 8.4 stores sessions, cache and queued jobs. The scheduler and worker reuse the PHP image. The local .env controls the URL, published port and database credentials. Mail goes to the Laravel log. TICKET_DELIVERY_STRATEGY and TICKET_DELIVERY_URL reserve the HTTP integration settings for the delivery phase.
+
+## Local demonstration data
+
+With the containers running, execute the following from the repository root:
+
+```powershell
+docker compose exec app php artisan migrate
+docker compose exec app php artisan db:seed
+```
+
+All four demonstration accounts start with the password `password`. Use these credentials only in local development.
+
+| Email | Role |
+|---|---|
+| admin1@example.com | admin_level_1 |
+| admin2@example.com | admin_level_2 |
+| user@example.com | user |
+| user2@example.com | user |
+
+The seeder creates seven sample tickets, twenty history entries and three simulated delivery attempts. Inspect them in MySQL or DataGrip. Seeding again preserves existing ticket timelines and account passwords and restores the private sample images. The demo seeders run only in local and testing environments.
 
 ## Daily development
 
