@@ -1,6 +1,6 @@
 # Laravel Ticketing System
 
-Phase 2 provides the Docker environment and the Eloquent persistence layer for a two-level ticket approval system. The database holds tickets, private attachment metadata, status history and delivery attempts. The landing page is available. Registration, login, ticket submission, approval, notifications and external delivery are planned.
+Phase 3 provides session-based registration, login and logout, a shared dashboard and the ticket persistence layer. Ticket policies define ownership and administrator review permissions. Ticket submission, approval, notifications and external delivery are planned.
 
 ## First start on Windows
 
@@ -17,6 +17,10 @@ docker compose up -d nginx queue scheduler
 ```
 
 Open [the application](http://localhost:8080). PHP-FPM 8.4 runs Laravel 13 behind Nginx. MySQL 8.4 stores sessions, cache and queued jobs. The scheduler and worker reuse the PHP image. The local .env controls the URL, published port and database credentials. Mail goes to the Laravel log. TICKET_DELIVERY_STRATEGY and TICKET_DELIVERY_URL reserve the HTTP integration settings for the delivery phase.
+
+## Account access
+
+Visit [Log in](http://localhost:8080/login) or [Register](http://localhost:8080/register). Both pages accept GET and POST. Signed-in accounts use GET /dashboard and its POST /logout form. The dashboard shows the account name and role.
 
 ## Local demonstration data
 
@@ -56,6 +60,7 @@ docker compose stop
 - [architecture](docs/architecture.md)
 - [database](docs/database.md)
 - [ticket workflow](docs/ticket-workflow.md)
+- [Authentication](docs/authentication.md)
 - [authorization](docs/authorization.md)
 - [api](docs/api.md)
 - [notifications](docs/notifications.md)
