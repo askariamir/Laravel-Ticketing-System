@@ -1,0 +1,84 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    color: #172f36;
+    background: #f3f6f5;
+    font: 1rem/1.5 system-ui, sans-serif;
+}
+
+header, main {
+    background: white;
+    border-bottom: 1px solid #cad7d6;
+}
+
+nav {
+    max-width: 64rem;
+    margin: auto;
+    padding: 1rem;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+a {
+    color: #145956;
+}
+
+.brand {
+    margin-right: auto;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+main {
+    width: min(30rem, calc(100% - 2rem));
+    margin: 3rem auto;
+    padding: clamp(1.25rem, 5vw, 2.5rem);
+    border-radius: .6rem;
+}
+
+h1 {
+    margin-top: 0;
+    line-height: 1.2;
+}
+
+.fields {
+    display: grid;
+    gap: .55rem;
+}
+
+.fields input:not([type=checkbox]) {
+    font: inherit;
+    padding: .6rem;
+    border: 1px solid #82999a;
+    border-radius: .3rem;
+    margin-bottom: .45rem;
+    width: 100%;
+}
+
+button {
+    font: inherit;
+    font-weight: 600;
+    background: #145956;
+    color: white;
+    border: 0;
+    border-radius: .3rem;
+    padding: .55rem 1rem;
+    cursor: pointer;
+}
+
+.errors {
+    color: #8a2832;
+}
+
+dt {
+    font-weight: 600;
+}
+
+dd {
+    margin: 0 0 1rem;
+}

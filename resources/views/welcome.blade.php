@@ -1,14 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ config('app.name') }}</title>
-</head>
-<body>
-    <main>
-        <h1>{{ config('app.name') }}</h1>
-        <p>The Laravel development environment is running.</p>
-    </main>
-</body>
-</html>
+@extends('layouts.app')
+@section('title', 'Ticketing System')
+@section('content')
+    @auth
+        <a href="{{ route('dashboard') }}">Open your dashboard</a>
+    @else
+        <p>Log in to your account or register to get started.</p>
+    @endauth
+@endsection
