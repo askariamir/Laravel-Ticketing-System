@@ -21,3 +21,5 @@ On Windows the first Composer install can take several minutes while unpacking t
 On 8 December 2026 the Windows Docker Desktop checkout ran Laravel 13.45.0, PHP 8.4.28, Composer 2.9.8, MySQL 8.4.13 and Nginx 1.28.3. All five services started. MySQL passed its authenticated health check and all three framework migrations ran. The host received the Blade landing page and the queue container received HTTP 200 from http://nginx/up. PHPUnit passed both default tests with two assertions and Pint passed on 26 files.
 
 Docker-staged source files can retain Linux ownership metadata on a Windows bind mount. If Pint reports a specific file is unwritable, inspect its mode with `docker compose exec app ls -ln config/services.php`. For a scaffold file owned by root, use `docker compose exec --user root app chown www-data:www-data config/services.php` once for the affected file and rerun Pint as the ordinary app user.
+
+DataGrip on Windows connects to 127.0.0.1:3308 using the database name and credentials from .env. Docker publishes this port on loopback only.

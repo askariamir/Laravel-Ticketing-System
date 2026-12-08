@@ -24,6 +24,8 @@ services:
       - app
   mysql:
     image: public.ecr.aws/docker/library/mysql:8.4
+    ports:
+      - "127.0.0.1:3308:3306"
     environment:
       MYSQL_DATABASE: ${DB_DATABASE:?Set DB_DATABASE}
       MYSQL_USER: ${DB_USERNAME:?Set DB_USERNAME}
