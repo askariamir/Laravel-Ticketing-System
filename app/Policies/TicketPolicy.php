@@ -2,13 +2,15 @@
 
 namespace App\Policies;
 
-use App\Enums\TicketStatus;
 use App\Enums\UserRole;
 use App\Models\Ticket;
 use App\Models\User;
+use App\Services\TicketWorkflowService;
 
 class TicketPolicy
 {
+    public function __construct(private readonly TicketWorkflowService $workflow) {}
+
     public function viewAny(User $user): bool
     {
         return $user->role === UserRole::USER || $this->bulkApprove($user);
@@ -26,11 +28,7 @@ class TicketPolicy
 
     public function approve(User $user, Ticket $ticket): bool
     {
-        return match ($user->role) {
-            UserRole::ADMIN_LEVEL_1 => $ticket->status === TicketStatus::PENDING_LEVEL_1,
-            UserRole::ADMIN_LEVEL_2 => $ticket->status === TicketStatus::PENDING_LEVEL_2,
-            default => false,
-        };
+        return $this->workflow->canReview($ticket->status, $user->role);
     }
 
     public function reject(User $user, Ticket $ticket): bool
