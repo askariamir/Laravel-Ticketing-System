@@ -15,7 +15,8 @@ return [
     */
 
     'ticket_delivery' => [
-        'strategy' => env('TICKET_DELIVERY_STRATEGY', 'http'),
+        // Use 'mock' or the fully qualified class name of a TicketDeliveryStrategy implementation.
+        'strategy' => env('TICKET_DELIVERY_STRATEGY', 'mock'),
         'url' => env('TICKET_DELIVERY_URL', 'http://nginx/mock/tickets'),
     ],
 
