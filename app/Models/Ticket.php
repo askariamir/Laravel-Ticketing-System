@@ -31,17 +31,25 @@ class Ticket extends Model
     #[Scope]
     protected function visibleTo(Builder $query, User $user): Builder
     {
-        return match ($user->role) {
-            UserRole::USER => $query->where('user_id', $user->getKey()),
-            UserRole::ADMIN_LEVEL_1 => $query->whereIn('status', TicketStatus::cases()),
-            UserRole::ADMIN_LEVEL_2 => $query->whereIn('status', [
-                TicketStatus::PENDING_LEVEL_2,
-                TicketStatus::REJECTED_LEVEL_2,
-                TicketStatus::APPROVED,
-                TicketStatus::DELIVERY_FAILED,
-                TicketStatus::DELIVERED,
-            ]),
-        };
+        switch ($user->role) {
+            case UserRole::USER:
+                return $query->where('user_id', $user->getKey());
+
+            case UserRole::ADMIN_LEVEL_1:
+                return $query->whereIn('status', TicketStatus::cases());
+
+            case UserRole::ADMIN_LEVEL_2:
+                return $query->whereIn('status', [
+                    TicketStatus::PENDING_LEVEL_2,
+                    TicketStatus::REJECTED_LEVEL_2,
+                    TicketStatus::APPROVED,
+                    TicketStatus::DELIVERY_FAILED,
+                    TicketStatus::DELIVERED,
+                ]);
+
+            default:
+                return $query->whereRaw('1 = 0');
+        }
     }
 
     public function user(): BelongsTo
