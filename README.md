@@ -1,6 +1,6 @@
 # Laravel Ticketing System
 
-The application provides session-based registration, login and logout, a shared dashboard and the ticket persistence layer. Ticket policies define ownership and administrator review permissions. Regular users can submit tickets with one private PDF, JPEG, PNG or WebP attachment (up to 10 MiB) at [/tickets/create](http://localhost:8080/tickets/create). The dashboard confirms submission and links to the authorized download. The workflow service defines approval and delivery transitions. Administrators can approve, reject or bulk approve through the [session-authenticated review API](docs/api.md). Final Level 2 approval leaves the ticket in APPROVED. Ticket lists, notifications and external delivery are planned.
+The application provides session-based registration, login and logout, a shared dashboard and the ticket persistence layer. Ticket policies define ownership and administrator review permissions. Regular users can submit tickets with one private PDF, JPEG, PNG or WebP attachment (up to 10 MiB) at [/tickets/create](http://localhost:8080/tickets/create). The dashboard confirms submission and links to the authorized download. The workflow service defines approval and delivery transitions. Administrators can approve, reject or bulk approve through the [session-authenticated review API](docs/api.md). Final Level 2 approval queues external delivery after commit. The worker records each outcome and the hourly scheduler retries eligible tickets. Ticket lists and notifications are planned.
 
 ## First start on Windows
 
@@ -17,7 +17,7 @@ docker compose exec app php artisan migrate
 docker compose up -d nginx queue scheduler
 ```
 
-Open [the application](http://localhost:8080). PHP-FPM 8.4 runs Laravel 13 behind Nginx. MySQL 8.4 stores sessions, cache and queued jobs. The scheduler and worker reuse the PHP image. The local .env controls the URL, published port and database credentials. Mail goes to the Laravel log. TICKET_DELIVERY_STRATEGY and TICKET_DELIVERY_URL reserve the HTTP integration settings for the delivery phase.
+Open [the application](http://localhost:8080). PHP-FPM 8.4 runs Laravel 13 behind Nginx. MySQL 8.4 stores sessions, cache and queued jobs. The scheduler and worker reuse the PHP image. The local .env controls the URL, published port and database credentials. Mail goes to the Laravel log. `TICKET_DELIVERY_STRATEGY=mock` uses the mock HTTP receiver at `TICKET_DELIVERY_URL=http://nginx/mock/tickets`. See [delivery operations](docs/services/retry-mechanism.md) for worker and scheduler commands.
 
 ## Account access
 

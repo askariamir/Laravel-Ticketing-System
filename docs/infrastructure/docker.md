@@ -4,7 +4,7 @@ Compose provides one private default network. Nginx publishes 127.0.0.1:8080, mo
 
 MySQL stores data in the project-scoped mysql-data volume. Its health check opens a TCP connection using the application database and credentials. Use mysql:3306 inside Compose. From the host use `docker compose exec mysql mysql -u ticketing -p ticketing`. MySQL initializes credentials only on first use of a new volume.
 
-Follow the first-start commands in the [README](../../README.md). Start workers after migrations. Both use an init process, restart unless stopped and allow 75 seconds for shutdown. The worker timeout is 60 seconds. Persistent ticket delivery retries are planned application logic.
+Follow the first-start commands in the [README](../../README.md). Start workers after migrations. Both use an init process, restart unless stopped and allow 75 seconds for shutdown. The worker timeout is 60 seconds. The hourly scheduler dispatches eligible delivery jobs; the database queue worker executes each once. See [retry operations](../services/retry-mechanism.md).
 
 For a 502, inspect `docker compose logs app nginx`. For database startup problems inspect `docker compose ps` and check that .env matches the existing volume credentials. For write errors check Docker Desktop access to the project folder and the host ACL on storage and bootstrap/cache. Change APP_PORT and APP_URL together if 8080 is occupied.
 

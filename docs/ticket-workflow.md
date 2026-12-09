@@ -1,6 +1,6 @@
 # Ticket workflow
 
-Creation persists PENDING_LEVEL_1 and an initial history entry with the owner as actor and a null previous status. The service implements the following transitions. Individual approvals and rejections persist the decision with the administrator, reason, previous status, resulting status and time. Bulk approval applies one reason to every selected ticket atomically. Level 2 approval ends at APPROVED for now. Delivery transitions shown below are service rules for future processing.
+Creation persists PENDING_LEVEL_1 and an initial history entry with the owner as actor and a null previous status. The service implements the following transitions. Individual approvals and rejections persist the decision with the administrator, reason, previous status, resulting status and time. Bulk approval applies one reason to every selected ticket atomically. Level 2 approval commits APPROVED before asynchronous delivery. The worker records each delivery transition and attempt; a failed delivery never sends a ticket back for review.
 
 ```mermaid
 stateDiagram-v2
