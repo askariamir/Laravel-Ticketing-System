@@ -18,7 +18,10 @@ class TicketPolicy
 
     public function view(User $user, Ticket $ticket): bool
     {
-        return Ticket::visibleTo($user)->whereKey($ticket->getKey())->exists();
+        return Ticket::query()
+            ->visibleTo($user)
+            ->whereKey($ticket->getKey())
+            ->exists();
     }
 
     public function create(User $user): bool
