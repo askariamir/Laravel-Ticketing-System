@@ -2,6 +2,8 @@
 
 namespace App\Actions\Tickets;
 
+use App\Enums\TicketStatus;
+use App\Jobs\DeliverTicketJob;
 use App\Models\Ticket;
 use App\Models\TicketStatusHistory;
 use App\Models\User;
@@ -38,6 +40,10 @@ abstract class ReviewTicketAction
             $history->to_status = $locked->status;
             $history->reason = $reason;
             $locked->statusHistories()->save($history);
+
+            if ($locked->status === TicketStatus::APPROVED) {
+                DB::afterCommit(fn () => DeliverTicketJob::dispatch($locked->id));
+            }
 
             return $locked;
         });

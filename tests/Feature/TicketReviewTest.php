@@ -5,9 +5,11 @@ namespace Tests\Feature;
 use App\Actions\Tickets\ApproveTicketAction;
 use App\Enums\TicketStatus as Status;
 use App\Enums\UserRole as Role;
+use App\Jobs\DeliverTicketJob;
 use App\Models\Ticket;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Tests\TestCase;
@@ -29,6 +31,7 @@ class TicketReviewTest extends TestCase
     #[DataProvider('decisions')]
     public function test_decision_is_recorded_once(string $decision, Role $role, Status $from, Status $to): void
     {
+        Queue::fake();
         $admin = User::factory()->create(['role' => $role]);
         $ticket = Ticket::factory()->withStatus($from)->create();
         $url = route("tickets.$decision", $ticket);
@@ -44,6 +47,7 @@ class TicketReviewTest extends TestCase
         $this->assertTrue($history->actor->is($admin));
         $this->assertSame($input['reason'], $history->reason);
         $this->assertNotNull($history->created_at);
+        Queue::assertPushed(DeliverTicketJob::class, $to === Status::APPROVED ? 1 : 0);
     }
 
     public function test_review_requires_authentication_correct_level_and_reason(): void
@@ -94,6 +98,7 @@ class TicketReviewTest extends TestCase
 
     public function test_bulk_approval_records_each_decision_at_both_levels(): void
     {
+        Queue::fake();
         $tickets = Ticket::factory()->count(2)->create();
         $ids = $tickets->modelKeys();
         foreach ([Role::ADMIN_LEVEL_1, Role::ADMIN_LEVEL_2] as $role) {
@@ -112,6 +117,10 @@ class TicketReviewTest extends TestCase
             }
         }
         $this->assertDatabaseCount('ticket_status_histories', 4);
+        Queue::assertPushed(DeliverTicketJob::class, 2);
+        foreach ($ids as $id) {
+            Queue::assertPushed(DeliverTicketJob::class, fn ($job) => $job->ticketId === $id);
+        }
     }
 
     public function test_bulk_validation_and_authorization(): void
