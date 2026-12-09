@@ -14,6 +14,7 @@ return new class extends Migration
             $table->unsignedInteger('attempt_number');
             $table->boolean('successful');
             $table->unsignedSmallInteger('http_status')->nullable();
+            $table->text('response_message')->nullable();
             $table->text('error_message')->nullable();
             $table->unsignedInteger('duration_ms')->nullable();
             $table->timestamp('attempted_at');

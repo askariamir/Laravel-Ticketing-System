@@ -28,6 +28,17 @@ class Ticket extends Model
         ];
     }
 
+    // Approved or failed tickets due to send: never delivered, no attempt in the past hour.
+    #[Scope]
+    protected function eligibleForDelivery(Builder $query): Builder
+    {
+        return $query->whereIn('status', [TicketStatus::APPROVED, TicketStatus::DELIVERY_FAILED])
+            ->whereNull('delivered_at')
+            ->where(fn(Builder $due) => $due->whereNull('next_retry_at')->orWhere('next_retry_at', '<=', now()))
+            ->whereDoesntHave('deliveryAttempts', fn(Builder $recent) => $recent->where('attempted_at', '>', now()->subHour())
+                ->orWhere('successful', true));
+    }
+
     #[Scope]
     protected function visibleTo(Builder $query, User $user): Builder
     {

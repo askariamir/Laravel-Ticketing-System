@@ -30,6 +30,7 @@ Each table has an auto-incrementing unsigned bigint primary key named `id`. Fore
 | ticket_status_histories | reason, created_at | Optional decision explanation and event time. Future approval and rejection requests must supply a reason. |
 | ticket_delivery_attempts | ticket_id, attempt_number | Ticket and unsigned sequential attempt number within that ticket. |
 | ticket_delivery_attempts | successful, http_status | Boolean outcome and nullable unsigned small integer response code. A transport failure can have no response. |
+| ticket_delivery_attempts | response_message | Nullable HTTP reply message, including on success. |
 | ticket_delivery_attempts | error_message, duration_ms, attempted_at | Optional diagnostic text, optional unsigned elapsed milliseconds and required attempt timestamp. |
 
 TicketStatus maps to VARCHAR throughout: pending_level_1, pending_level_2, rejected_level_1, rejected_level_2, approved, delivery_failed and delivered. Eloquent casts these strings to backed enums. Raw SQL writers are responsible for valid values.
