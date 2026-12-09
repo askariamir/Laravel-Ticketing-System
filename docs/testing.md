@@ -7,3 +7,5 @@ PersistenceTest uses RefreshDatabase on the forced in-memory connection and a fa
 AuthenticationTest checks registration validation, privilege escalation, password hashing, session access, login throttling, logout and all three roles. TicketPolicyTest uses Laravel Gate checks and factory records across all seven statuses, including list and attachment access. Both suites use the isolated PHPUnit environment.
 
 TicketWorkflowServiceTest runs with plain PHPUnit across role, status and operation combinations. TicketSubmissionTest exercises authenticated multipart submissions, content and size validation, private downloads and simulated history-write failure using isolated SQLite and fake disks.
+
+TicketReviewTest exercises the JSON endpoints with factory accounts at both levels, checks status and audit fields, and verifies that a later denial rolls back an earlier approval and its history. A stale-model test checks that the action reloads the ticket before authorizing. SQLite verifies rollback and stale-state behavior; row-lock contention is specific to MySQL.

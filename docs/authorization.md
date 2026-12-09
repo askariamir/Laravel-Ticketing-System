@@ -12,6 +12,6 @@ Laravel discovers TicketPolicy by convention. Authentication identifies the call
 
 Future lists must apply Ticket::visibleTo($user). The view policy uses that same query and restricts it to the requested primary key. Attachment downloads delegate to view. Administrative visibility follows the review level as a whole, including earlier decisions made by another administrator of that level. In the agreed sequential workflow the current status identifies which levels a ticket has reached.
 
-The bulk ability is a class-level entry check. A future bulk action must additionally authorize approve on **every** selected ticket under its transaction and fail the whole batch if any item is ineligible. TicketWorkflowService will enforce transitions against locked rows. Policies perform permission checks only. Creation and attachment download routes enforce these policies. Review and bulk operations are planned.
+The bulk ability guards entry to a batch. Each individual review also checks its specific policy ability against the freshly locked ticket. One failed check aborts the whole batch. Approval and rejection reasons are required for individual and bulk requests.
 
 Public registration accepts only validated identity and password fields. The server assigns UserRole::USER. Role assignment and ownership fields are guarded on their respective models.
