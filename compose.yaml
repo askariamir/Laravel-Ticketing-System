@@ -3,6 +3,7 @@ x-php: &php
   working_dir: /var/www/html
   volumes:
     - .:/var/www/html
+    - php-vendor:/var/www/html/vendor
   depends_on:
     mysql:
       condition: service_healthy
@@ -53,3 +54,4 @@ services:
 
 volumes:
   mysql-data:
+  php-vendor:

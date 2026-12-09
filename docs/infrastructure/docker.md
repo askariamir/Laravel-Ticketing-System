@@ -12,9 +12,11 @@ This setup assumes a trusted developer workstation. Bind mounts, debug output, l
 
 ## PhpStorm interpreter
 
+Composer dependencies live on the shared Linux `php-vendor` volume to avoid Windows bind-mount overhead on each PHP request. Application code, storage and bootstrap/cache remain in the checkout. The first-install ownership command in the README applies only to the dependency directory; run Composer as the ordinary app user. For PhpStorm indexing, keep a host copy: run `docker compose cp app:/var/www/html/vendor/. ./vendor/` after installing or changing dependencies (create the local vendor directory first if missing). The containers use the volume, not that indexing copy.
+
 In Settings > Build, Execution, Deployment > Docker, add a Docker Desktop connection and verify it succeeds. In Settings > PHP, open CLI Interpreter, add a remote interpreter and select Docker Compose. Choose this repository's compose.yaml and the app service. Use /usr/local/bin/php and the existing-container lifecycle. Verify that the project root maps to /var/www/html. For Composer select this interpreter and /usr/local/bin/composer. PhpStorm can index vendor directly in the checkout.
 
-On Windows the first Composer install can take several minutes while unpacking thousands of files through the bind mount. The project allows 1,200 seconds per Composer subprocess. If an install is interrupted, rerun `docker compose exec app composer install` to finish from composer.lock.
+If an install is interrupted, rerun `docker compose exec app composer install` to finish from composer.lock.
 
 ## Phase 1 verification
 

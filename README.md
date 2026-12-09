@@ -10,6 +10,7 @@ Install Docker Desktop with Linux containers and the Compose plugin. From a fres
 Copy-Item .env.example .env
 docker compose build app
 docker compose up -d --wait mysql app
+docker compose exec --user root app chown www-data:www-data vendor
 docker compose exec app composer install
 docker compose exec app php artisan key:generate
 docker compose exec app php artisan migrate
