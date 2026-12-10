@@ -48,4 +48,9 @@ class TicketPolicy
     {
         return $this->view($user, $ticket);
     }
+
+    public function viewDeliveryAttempts(User $user, Ticket $ticket): bool
+    {
+        return $this->bulkApprove($user) && $this->view($user, $ticket);
+    }
 }
