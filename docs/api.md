@@ -10,8 +10,13 @@ session.
 | GET /tickets/{ticket}/attachment | tickets.attachment | Download by ticket ID using the original filename. The policy checks visibility before storage access. Forbidden requests return 403. A missing ticket or authorized but missing file returns 404. |
 
 The server chooses the owner, initial status and unique private storage path. It accepts actual PDF, JPEG, PNG or WebP
-content up to 10 MiB. The existing attachment columns remain on tickets. Internal JSON list and detail endpoints are
-planned.
+content up to 10 MiB. The existing attachment columns remain on tickets.
+
+GET /tickets and GET /tickets/{id} serve the authenticated Blade pages. The pinned Vue 3.5.47 production browser build and public/js/tickets.js fetch same-origin JSON; no build step, token or polling is required.
+
+- GET /api/tickets accepts page and an optional status enum value. It returns data, links and meta, 15 visible tickets per page, newest ID first. Invalid filters return 422.
+- GET /api/tickets/{id} adds description, private download link and chronological status history. Only authorized administrators receive the attempts field. Inaccessible details return 403. Neither endpoint returns storage paths or account emails.
+- Approval and delivery are separate display fields. Review buttons use server-provided permissions; submitting an action still invokes the policy on the locked ticket. Fetch POST requests carry the session cookie and CSRF header.
 
 ## Review API
 
