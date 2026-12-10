@@ -23,7 +23,7 @@
                 <article v-for="item in items" :key="item.id">
                     <h2><a :href="item.detail_url" v-text="'#' + item.id + ' · ' + item.title"></a></h2>
                     <p><span v-text="item.owner"></span> · <time v-text="date(item.created_at)"></time></p>
-                    <p><span class="badge" v-text="item.approval"></span> <span class="badge delivery" v-if="item.delivery" v-text="item.delivery"></span></p>
+                    <p><span class="badge" :class="{ rejected: item.status.startsWith('rejected_') }" v-text="item.approval"></span> <span class="badge delivery" v-if="item.delivery" v-text="item.delivery"></span></p>
                     <template v-if="id">
                         <p class="ticket-text" v-text="item.description"></p>
                         <a :href="item.attachment_url" v-text="'Download ' + item.attachment_name"></a>

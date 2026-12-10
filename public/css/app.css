@@ -150,6 +150,11 @@ button:disabled {
     padding: .15rem .5rem;
 }
 
+.badge.rejected {
+    background: #f9e6e8;
+    color: #812c39;
+}
+
 .delivery {
     background: #edf0fc;
     color: #343c66;
