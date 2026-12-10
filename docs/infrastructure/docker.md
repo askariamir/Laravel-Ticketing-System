@@ -18,10 +18,24 @@ In Settings > Build, Execution, Deployment > Docker, add a Docker Desktop connec
 
 If an install is interrupted, rerun `docker compose exec app composer install` to finish from composer.lock.
 
-## Phase 1 verification
-
-On 8 December 2026 the Windows Docker Desktop checkout ran Laravel 13.45.0, PHP 8.4.28, Composer 2.9.8, MySQL 8.4.13 and Nginx 1.28.3. All five services started. MySQL passed its authenticated health check and all three framework migrations ran. The host received the Blade landing page and the queue container received HTTP 200 from http://nginx/up. PHPUnit passed both default tests with two assertions and Pint passed on 26 files.
-
 Docker-staged source files can retain Linux ownership metadata on a Windows bind mount. If Pint reports a specific file is unwritable, inspect its mode with `docker compose exec app ls -ln config/services.php`. For a scaffold file owned by root, use `docker compose exec --user root app chown www-data:www-data config/services.php` once for the affected file and rerun Pint as the ordinary app user.
 
 DataGrip on Windows connects to 127.0.0.1:3308 using the database name and credentials from .env. Docker publishes this port on loopback only.
+
+## Environment and daily operations
+
+APP_URL and APP_PORT control the public address. DB_HOST=mysql and DB_PORT=3306 address MySQL inside Compose. DB_DATABASE, DB_USERNAME and DB_PASSWORD initialize a new volume. APP_KEY secures Laravel sessions and encrypted data. SESSION_DRIVER, CACHE_STORE and QUEUE_CONNECTION use database storage. FILESYSTEM_DISK selects the default disk and MAIL_MAILER defaults to log. TICKET_DELIVERY_STRATEGY=mock sends HTTP requests to TICKET_DELIVERY_URL=http://nginx/mock/tickets on the Compose network. Keep .env private and reserve APP_DEBUG=true for local development.
+
+```sh
+docker compose up -d
+docker compose ps
+docker compose logs --tail=100 app nginx mysql queue scheduler
+docker compose exec app php artisan queue:restart
+docker compose exec app php artisan schedule:list
+docker compose exec app php artisan tickets:retry-delivery
+docker compose stop
+```
+
+The retry command dispatches only eligible tickets. The worker's restart policy starts it again after a graceful queue restart. If Vue pages stay blank, check the browser's network panel for the pinned CDN script and the authenticated API response.
+
+**Destructive operations:** Adding --volumes to docker compose down deletes this project's MySQL and dependency volumes. Artisan migrate:fresh drops database tables. Neither command belongs in routine setup or troubleshooting.

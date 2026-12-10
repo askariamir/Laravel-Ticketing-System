@@ -1,6 +1,6 @@
 # Authentication
 
-Regular users and both administrator levels share Laravel's web session guard and Eloquent user provider. Blade and the planned same-origin JSON endpoints can share the session cookie and Laravel's web middleware. Sessions and rate limits use the configured session and cache stores (MySQL in development).
+Regular users and both administrator levels share Laravel's web session guard and Eloquent user provider. Blade and the same-origin JSON endpoints share the session cookie and Laravel's web middleware. Sessions and rate limits use the configured session and cache stores (MySQL in development).
 
 Guest-only GET /register and GET /login render forms. POST /register validates name, unique email and a confirmed password of at least 12 characters within bcrypt's 72-byte limit. Only validated identity and password fields are passed to User. The server assigns the regular user enum and the model's hashed cast hashes the password. AdminSeeder provisions demonstration administrators.
 

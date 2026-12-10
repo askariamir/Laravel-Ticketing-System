@@ -1,7 +1,7 @@
 # Design decisions
 
 One PHP image keeps Artisan, FPM and background processes on the same runtime. MySQL provides durable jobs, sessions and
-cache. Bind-mounted dependencies support PhpStorm indexing. Delivery will use Strategy because the interchangeable
+cache. Dependencies live in a shared Linux volume. Delivery uses Strategy because the interchangeable
 component is delivery behavior. Eloquent handles persistence directly.
 
 Restrictive foreign keys retain audit attribution. Nullable actor and HTTP response fields represent system events and
@@ -15,8 +15,7 @@ Fixed UTC fixture times make historical examples reproducible; the failed sample
 worker.
 
 The three roles share one session guard and dashboard. Review-level visibility follows the existing sequential statuses.
-The view and download abilities reuse the list query to keep record access consistent. Resource policies will guard
-ticket operations when those routes are introduced.
+The view and download abilities reuse the list query to keep record access consistent. TicketPolicy guards ticket operations.
 
 A database transaction covers ticket and history creation. The filesystem is outside that transaction, so the action
 removes the newly stored file if persistence throws. A process crash between storage and commit can still leave an

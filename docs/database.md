@@ -27,7 +27,7 @@ Each table has an auto-incrementing unsigned bigint primary key named `id`. Fore
 | tickets | created_at, updated_at | Creation and latest modification. |
 | ticket_status_histories | ticket_id, actor_id | Required ticket and optional user. A null actor represents a system event. |
 | ticket_status_histories | from_status, to_status | Previous and resulting TicketStatus. A null previous status identifies the initial entry. |
-| ticket_status_histories | reason, created_at | Optional decision explanation and event time. Future approval and rejection requests must supply a reason. |
+| ticket_status_histories | reason, created_at | Optional decision explanation and event time. Approval and rejection requests require a reason. |
 | ticket_delivery_attempts | ticket_id, attempt_number | Ticket and unsigned sequential attempt number within that ticket. |
 | ticket_delivery_attempts | successful, http_status | Boolean outcome and nullable unsigned small integer response code. A transport failure can have no response. |
 | ticket_delivery_attempts | response_message | Nullable HTTP reply message, including on success. |

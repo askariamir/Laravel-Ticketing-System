@@ -1,4 +1,4 @@
-# Web routes
+# Internal API and web routes
 
 GET / serves the landing page and GET /up checks framework health. [Account routes](authentication.md) use the web
 session.
@@ -89,3 +89,35 @@ Rejection uses the same shapes and returns the rejection status for the administ
 
 Errors use Laravel's JSON message; validation responses also include field errors. A failed batch commits zero
 decisions.
+
+## Ticket response examples
+
+GET /api/tickets?page=1&status=approved returns HTTP 200. For each visible ticket the data array contains a summary like this example for a finally approved ticket:
+
+```json
+{"id":12,"title":"Replace monitor","owner":"Sam","status":"approved","approval":"Approved","delivery":"Pending delivery","created_at":"2026-12-10T09:00:00.000000Z","can_approve":false,"can_reject":false,"detail_url":"http://localhost:8080/tickets/12"}
+```
+
+The collection envelope contains `data`, pagination `links` (first, last, prev, next) and `meta` (including current_page, last_page, per_page and total). Page starts at 1. Status accepts the lowercase values in the [transition table](APPLICATION_FLOW.md#state-transitions). All three roles can list tickets within their [visibility scope](authorization.md).
+
+GET /api/tickets/12 returns HTTP 200 with a single summary inside `data` plus description, attachment_name, attachment_url and history. For example, an initial history entry is shaped as follows:
+
+```json
+{"id":31,"status":"pending_level_1","actor":"Sam","reason":null,"at":"2026-12-10T09:00:00.000000Z"}
+```
+
+Only authorized administrators receive the attempts array. A successful entry can look like this:
+
+```json
+{"attempt_number":1,"attempted_at":"2026-12-10T11:00:00.000000Z","successful":true,"http_status":200,"response_message":"Ticket received.","error_message":null}
+```
+
+## Inbox and attachment responses
+
+| Endpoint | Request and authorization | Successful response | Other outcomes |
+|---|---|---|---|
+| POST /notifications/{notification}/read | Own notification UUID, session and CSRF token. No payload fields. | 302 back to the previous page | 404 for another recipient's or missing notification |
+| POST /notifications/read-all | Signed-in recipient, session and CSRF token. No payload fields. | 302 back to the previous page | Expired CSRF token returns 419 |
+| GET /tickets/{ticket}/attachment | Session and ticket visibility permission. Only the ticket ID is supplied. | 200 binary download with original filename | 403 denied, 404 missing ticket or file |
+
+Guests requesting JSON receive 401. Browser requests for protected pages redirect to login.
