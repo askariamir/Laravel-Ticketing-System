@@ -90,6 +90,16 @@ class TicketSubmissionTest extends TestCase
         $this->assertSame('image/png', Ticket::sole()->attachment_mime_type);
     }
 
+    public function test_submission_validates_mysql_storage_limits(): void
+    {
+        $this->actingAs(User::factory()->create())->postJson('/tickets', [
+            'title' => 'Storage limits',
+            'description' => str_repeat('é', 32768),
+            'attachment' => $this->upload(str_repeat('a', 252).'.pdf', self::PDF),
+        ])->assertUnprocessable()->assertJsonValidationErrors(['description', 'attachment']);
+        $this->assertDatabaseCount('tickets', 0);
+    }
+
     public function test_database_failure_rolls_back_ticket_and_removes_file(): void
     {
         DB::statement("CREATE TRIGGER fail_history BEFORE INSERT ON ticket_status_histories BEGIN SELECT RAISE(FAIL, 'test history failure'); END");
