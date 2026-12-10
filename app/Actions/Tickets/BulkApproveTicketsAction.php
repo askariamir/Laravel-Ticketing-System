@@ -28,7 +28,9 @@ class BulkApproveTicketsAction
                 throw ValidationException::withMessages(['ticket_ids' => 'One or more selected tickets do not exist.']);
             }
 
-            return $tickets->map(fn (Ticket $ticket) => $this->approve->execute($ticket, $admin, $reason));
+            return $tickets->map(
+                fn (Ticket $ticket) => $this->approve->execute($ticket, $admin, $reason)
+            );
         });
     }
 }
