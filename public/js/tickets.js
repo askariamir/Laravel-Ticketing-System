@@ -38,6 +38,10 @@
                 this.selected = [];
                 try {
                     const result = await request(this.id ? api + '/' + this.id : api + '?' + new URLSearchParams({page, status: this.status}));
+                    if (!this.id && page > result.meta.last_page) {
+                        await this.load(result.meta.last_page);
+                        return;
+                    }
                     this.items = this.id ? [result.data] : result.data;
                     this.page = result.meta?.current_page || 1;
                     this.pages = result.meta?.last_page || 1;
