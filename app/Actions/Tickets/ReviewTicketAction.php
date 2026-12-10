@@ -3,6 +3,7 @@
 namespace App\Actions\Tickets;
 
 use App\Enums\TicketStatus;
+use App\Events\TicketReviewed;
 use App\Jobs\DeliverTicketJob;
 use App\Models\Ticket;
 use App\Models\TicketStatusHistory;
@@ -40,6 +41,8 @@ abstract class ReviewTicketAction
             $history->to_status = $locked->status;
             $history->reason = $reason;
             $locked->statusHistories()->save($history);
+
+            event(new TicketReviewed($locked->user_id, $locked->id, $locked->title, $locked->status, $approve ? null : $reason));
 
             if ($locked->status === TicketStatus::APPROVED) {
                 DB::afterCommit(fn () => DeliverTicketJob::dispatch($locked->id));

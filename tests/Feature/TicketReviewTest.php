@@ -47,6 +47,11 @@ class TicketReviewTest extends TestCase
         $this->assertTrue($history->actor->is($admin));
         $this->assertSame($input['reason'], $history->reason);
         $this->assertNotNull($history->created_at);
+        $notice = $ticket->user->notifications()->sole()->data;
+        $this->assertSame($to->value, $notice['status']);
+        $this->assertSame($ticket->id, $notice['ticket_id']);
+        $this->assertSame($ticket->title, $notice['title']);
+        $this->assertSame($decision === 'reject' ? $input['reason'] : null, $notice['rejection_reason']);
         Queue::assertPushed(DeliverTicketJob::class, $to === Status::APPROVED ? 1 : 0);
     }
 
@@ -117,6 +122,9 @@ class TicketReviewTest extends TestCase
             }
         }
         $this->assertDatabaseCount('ticket_status_histories', 4);
+        foreach ($tickets as $ticket) {
+            $this->assertCount(2, $ticket->user->notifications()->get()->filter(fn ($notice) => $notice->data['ticket_id'] === $ticket->id));
+        }
         Queue::assertPushed(DeliverTicketJob::class, 2);
         foreach ($ids as $id) {
             Queue::assertPushed(DeliverTicketJob::class, fn ($job) => $job->ticketId === $id);
@@ -147,6 +155,7 @@ class TicketReviewTest extends TestCase
 
         $this->assertSame(Status::PENDING_LEVEL_1, $first->fresh()->status);
         $this->assertSame(Status::PENDING_LEVEL_2, $last->fresh()->status);
+        $this->assertDatabaseCount('notifications', 0);
         $this->assertDatabaseCount('ticket_status_histories', 0);
     }
 }
