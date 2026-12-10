@@ -13,17 +13,15 @@ class DeliverTicketJob implements ShouldQueue
 
     public int $tries = 1;
 
-    public function __construct(public readonly int $ticketId)
-    {
-    }
+    public function __construct(public readonly int $ticketId) {}
 
     public function middleware(): array
     {
         return [
-            //only one job per ticket id
-            (new WithoutOverlapping('ticket-delivery:' . $this->ticketId))
-                ->dontRelease() //if ticket is locked discard duplicate job
-                ->expireAfter(75) //if worker craashed, lock expire after 75 sec
+            // only one job per ticket id
+            (new WithoutOverlapping('ticket-delivery:'.$this->ticketId))
+                ->dontRelease() // if ticket is locked discard duplicate job
+                ->expireAfter(75), // if worker craashed, lock expire after 75 sec
         ];
     }
 

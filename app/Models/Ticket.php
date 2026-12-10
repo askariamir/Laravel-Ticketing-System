@@ -34,8 +34,8 @@ class Ticket extends Model
     {
         return $query->whereIn('status', [TicketStatus::APPROVED, TicketStatus::DELIVERY_FAILED])
             ->whereNull('delivered_at')
-            ->where(fn(Builder $due) => $due->whereNull('next_retry_at')->orWhere('next_retry_at', '<=', now()))
-            ->whereDoesntHave('deliveryAttempts', fn(Builder $recent) => $recent->where('attempted_at', '>', now()->subHour())
+            ->where(fn (Builder $due) => $due->whereNull('next_retry_at')->orWhere('next_retry_at', '<=', now()))
+            ->whereDoesntHave('deliveryAttempts', fn (Builder $recent) => $recent->where('attempted_at', '>', now()->subHour())
                 ->orWhere('successful', true));
     }
 
